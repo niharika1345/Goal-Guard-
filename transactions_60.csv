@@ -1,0 +1,61 @@
+date,title,amount,category,type
+2026-01-01,Internship Stipend,2412,Stipend,income
+2026-01-03,Tuition Income,3753,Side Income,income
+2026-01-05,Electricity Contribution,152,Bills,expense
+2026-01-07,Tuition Income,8808,Side Income,income
+2026-01-09,Freelance Work,4956,Freelance,income
+2026-01-11,Lunch,211,Food,expense
+2026-01-13,Monthly Pocket Money,6431,Allowance,income
+2026-01-15,Monthly Pocket Money,3128,Allowance,income
+2026-01-17,WiFi Bill,1103,Bills,expense
+2026-01-19,Dinner,316,Food,expense
+2026-01-21,Course Purchase,210,Education,expense
+2026-01-23,Auto Fare,294,Travel,expense
+2026-01-25,Movie,1118,Entertainment,expense
+2026-01-27,Breakfast,3381,Food,expense
+2026-01-29,Bus Pass,580,Travel,expense
+2026-01-31,Internship Stipend,6566,Stipend,income
+2026-02-02,Content Writing,3075,Freelance,income
+2026-02-04,Bus Pass,216,Travel,expense
+2026-02-06,Metro Ride,151,Travel,expense
+2026-02-08,Course Purchase,1150,Education,expense
+2026-02-10,Shoes,863,Shopping,expense
+2026-02-12,Internship Stipend,3687,Stipend,income
+2026-02-14,Freelance Work,6701,Freelance,income
+2026-02-16,Monthly Pocket Money,7473,Allowance,income
+2026-02-18,Bag,888,Shopping,expense
+2026-02-20,Internship Stipend,7137,Stipend,income
+2026-02-22,Internship Stipend,4156,Stipend,income
+2026-02-24,WiFi Bill,261,Bills,expense
+2026-02-26,Printouts,208,Education,expense
+2026-02-28,Tuition Income,4077,Side Income,income
+2026-03-02,Internship Stipend,5589,Stipend,income
+2026-03-04,Internship Stipend,5258,Stipend,income
+2026-03-06,Printouts,226,Education,expense
+2026-03-08,Monthly Pocket Money,5915,Allowance,income
+2026-03-10,Tuition Income,6288,Side Income,income
+2026-03-12,Design Project,4771,Freelance,income
+2026-03-14,WiFi Bill,360,Bills,expense
+2026-03-16,Cab Ride,156,Travel,expense
+2026-03-18,Internship Stipend,2810,Stipend,income
+2026-03-20,Design Project,2020,Freelance,income
+2026-03-22,Salon,3417,Personal Care,expense
+2026-03-24,Printouts,1547,Education,expense
+2026-03-26,Tuition Income,2438,Side Income,income
+2026-03-28,Internship Stipend,4286,Stipend,income
+2026-03-30,Course Purchase,661,Education,expense
+2026-04-01,Breakfast,2578,Food,expense
+2026-04-03,Bag,1935,Shopping,expense
+2026-04-05,Internship Stipend,5658,Stipend,income
+2026-04-07,Clothes,665,Shopping,expense
+2026-04-09,Design Project,4155,Freelance,income
+2026-04-11,Dinner,285,Food,expense
+2026-04-13,Electricity Contribution,223,Bills,expense
+2026-04-15,Auto Fare,348,Travel,expense
+2026-04-17,Monthly Pocket Money,7773,Allowance,income
+2026-04-19,Shoes,3446,Shopping,expense
+2026-04-21,Course Purchase,3984,Education,expense
+2026-04-23,Electricity Contribution,2323,Bills,expense
+2026-04-25,Printouts,1187,Education,expense
+2026-04-27,Movie,1029,Entertainment,expense
+2026-04-29,Auto Fare,215,Travel,expense
