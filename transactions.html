@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Goal Guard — Log Book{% endblock %}
+{% block page_title %}Financial <span style="font-family:'Instrument Serif',serif; font-style:italic; background:linear-gradient(135deg,var(--accent),var(--accent4)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">Log Book</span>{% endblock %}
+
+{% block extra_css %}
+<style>
+/* SEARCH BAR */
+.search-bar{ display:flex; gap:16px; margin-bottom:32px; flex-wrap:wrap; animation:slideUp .6s both; }
+.search-input{ 
+  flex:1; min-width:280px; padding:16px 24px; border-radius:20px; 
+  background:var(--card); border:1px solid var(--border); 
+  font-family:var(--font); font-size:0.95rem; color:var(--text); 
+  outline:none; transition:all .3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: var(--glass);
+}
+.search-input:focus{ border-color:var(--accent); box-shadow:0 0 0 4px rgba(139, 121, 255, 0.1); background: var(--card-solid); }
+
+.search-select{ 
+  padding:16px 20px; border-radius:20px; background:var(--card); 
+  border:1px solid var(--border); font-family:var(--font); 
+  font-size:0.9rem; color:var(--text); outline:none; cursor:none;
+  backdrop-filter: var(--glass);
+}
+
+.search-btn{ 
+  padding:16px 32px; border-radius:20px; 
+  background:linear-gradient(135deg, var(--accent), #9b7dff); 
+  border:none; color:#fff; font-family:var(--heading); 
+  font-size:0.9rem; font-weight:700; cursor:none; 
+  transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+}
+.search-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 30px rgba(124,109,250,0.3); }
+
+/* KPI ROW (Mini) */
+.ledger-stats{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-bottom:32px; animation:slideUp .7s .2s both; }
+
+/* TRANSACTIONS */
+.ledger-card{ 
+  background:var(--card); border:1px solid var(--border); 
+  border-radius:24px; padding:32px; animation:slideUp .8s .3s both;
+  backdrop-filter: var(--glass);
+}
+.txn-item{ 
+  display:flex; align-items:center; gap:20px; padding:18px 22px; 
+  border-radius:20px; background:rgba(255,255,255,.01); 
+  border:1px solid transparent; transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-bottom: 12px;
+}
+.txn-item:hover{ 
+  background:rgba(255,255,255,.03); border-color:rgba(255,255,255,0.05); 
+  transform: translateX(8px); 
+}
+
+.txn-icon{ 
+  width:48px;height:48px;border-radius:16px;display:flex;align-items:center;
+  justify-content:center;font-size:1.2rem;flex-shrink:0;
+}
+.txn-icon.in{ background:rgba(34, 233, 166, 0.1); color: var(--accent3); }
+.txn-icon.out{ background:rgba(255, 126, 186, 0.1); color: var(--accent4); }
+
+.txn-info{ flex:1; }
+.txn-desc{ font-family: var(--heading); font-size:1rem; font-weight:600; color:#fff; }
+.txn-meta{ font-size:0.75rem; color:var(--muted); margin-top:4px; letter-spacing: 0.02em; }
+
+.txn-amount{ font-family: var(--heading); font-size:1.1rem; font-weight:700; }
+.txn-amount.in{ color:var(--accent3); }
+.txn-amount.out{ color:var(--accent4); }
+
+.del-btn{ 
+  width:36px; height:36px; border-radius:12px; 
+  background:rgba(255,126,186,0.05); border:1px solid rgba(255,126,186,0.1); 
+  color:var(--accent4); display:flex; align-items:center; justify-content:center;
+  cursor:none; transition:all 0.3s; 
+}
+.del-btn:hover{ background:var(--accent4); color:#fff; transform: scale(1.1); }
+
+@keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- FILTERS -->
+<form method="GET" action="{{ url_for('transactions') }}" class="search-bar">
+  <input type="text" name="query" class="search-input" placeholder="Search records..." value="{{ query }}">
+  
+  <select name="type" class="search-select">
+    {% for topt in type_options %}
+      <option value="{{ topt }}" {% if topt == selected_type %}selected{% endif %}>
+        {% if topt == 'all' %}All Types{% else %}{{ topt | title }}{% endif %}
+      </option>
+    {% endfor %}
+  </select>
+
+  <select name="category" class="search-select">
+    {% for copt in category_options %}
+      <option value="{{ copt }}" {% if copt == selected_category %}selected{% endif %}>
+        {{ copt }}
+      </option>
+    {% endfor %}
+  </select>
+  
+  <button type="submit" class="search-btn">Search</button>
+</form>
+
+<!-- TOTALS FOR CURRENT VIEW -->
+<div class="ledger-stats">
+  <div class="card" style="padding: 24px;">
+    <div style="font-size: 0.7rem; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; margin-bottom: 8px;">Money In</div>
+    <div style="font-family: var(--heading); font-size: 1.8rem; font-weight: 700; color: #fff;">{{ format_currency(visible_income) }}</div>
+  </div>
+  <div class="card" style="padding: 24px;">
+    <div style="font-size: 0.7rem; color: var(--accent4); text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; margin-bottom: 8px;">Money Out</div>
+    <div style="font-family: var(--heading); font-size: 1.8rem; font-weight: 700; color: #fff;">{{ format_currency(visible_expense) }}</div>
+  </div>
+</div>
+
+<!-- LIST -->
+<div class="ledger-card">
+  <div class="txn-list">
+    {% if transactions %}
+      {% for tx in transactions %}
+      <div class="txn-item">
+        <div class="txn-icon {% if tx.type == 'income' %}in{% else %}out{% endif %}">
+          {% if tx.type == 'income' %}✨{% else %}💎{% endif %}
+        </div>
+        <div class="txn-info">
+          <div class="txn-desc">{{ tx.title }}</div>
+          <div class="txn-meta">
+            <span style="color: var(--accent);">{{ tx.date }}</span> &nbsp;•&nbsp; {{ tx.category }}
+            {% if tx.description and tx.description.strip() !='NaN' %} &nbsp;•&nbsp; {{ tx.description }}{% endif %}
+          </div>
+        </div>
+        <div class="txn-amount {% if tx.type == 'income' %}in{% else %}out{% endif %}">
+          {% if tx.type == 'income' %}+{% else %}-{% endif %}{{ format_currency(tx.amount) }}
+        </div>
+        <form method="POST" action="{{ url_for('transactions') }}" style="margin-left:14px;" onsubmit="return confirm('Delete this record?');">
+          <input type="hidden" name="transaction_id" value="{{ tx.id }}">
+          <button type="submit" class="del-btn">✕</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center; padding:80px 40px; color:var(--muted);">
+        <div style="font-size:3.5rem; opacity:0.1; margin-bottom:20px;">📜</div>
+        <h3 style="font-family: var(--heading); color: #fff; margin-bottom: 8px;">No Records Found</h3>
+        <p style="font-size: 0.9rem;">Try searching for something else.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

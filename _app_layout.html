@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h1>Goal Guard AI</h1>
+      <p>Premium finance-tech workspace for goals, cashflow, analytics, and AI-backed financial clarity.</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      {% for item in nav_items %}
+        <a href="{{ url_for(item.endpoint) }}" class="nav-link {% if request.endpoint == item.endpoint %}active{% endif %}">
+          <span>{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <div class="sidebar-user">
+      <strong>{{ current_user_name }}</strong>
+      <p>{{ current_user_email }}</p>
+      <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% block app_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

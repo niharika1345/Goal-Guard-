@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Goal Guard — My Goals{% endblock %}
+{% block page_title %}<span
+  style="font-family:'Instrument Serif',serif; font-style:italic; background:linear-gradient(135deg,var(--accent2),var(--accent3)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">My
+  Goals</span>{% endblock %}
+
+{% block extra_css %}
+<style>
+  .goal-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: var(--glass);
+    margin-bottom: 32px;
+    animation: slideUp 0.6s both;
+  }
+
+  .risk-badge {
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .risk-High {
+    background: rgba(255, 100, 100, 0.1);
+    color: var(--accent4);
+    border: 1px solid var(--accent4);
+  }
+
+  .risk-Medium {
+    background: rgba(255, 193, 7, 0.1);
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+
+  .risk-Low {
+    background: rgba(40, 167, 69, 0.1);
+    color: var(--accent3);
+    border: 1px solid var(--accent3);
+  }
+
+  .risk-Minimal {
+    background: rgba(40, 167, 69, 0.1);
+    color: var(--accent3);
+    border: 1px solid var(--accent3);
+  }
+
+  .metric-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.3s ease;
+  }
+
+  .metric-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+    transform: translateY(-2px);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 0 auto;">
+
+  <!-- SELECTION HEADER -->
+  <div
+    style="margin-bottom: 32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+    <form method="GET" action="{{ url_for('goal_details') }}" style="display:flex; gap:12px; align-items:center;">
+      <select name="goal" onchange="this.form.submit()"
+        style="background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:12px; padding:10px 20px; color:#fff; font-family:var(--heading); font-size:1rem; min-width:240px; cursor:pointer;">
+        {% for opt in goal_options %}
+        <option value="{{ opt }}" {% if selected_goal and selected_goal.goal_name == opt %}selected{% endif %}>{{ opt }}
+        </option>
+        {% endfor %}
+      </select>
+    </form>
+    <a href="{{ url_for('create_goal') }}" class="btn"
+      style="background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#000; font-weight:700; border-radius:12px; padding:12px 24px; text-decoration:none;">+
+      New Goal</a>
+  </div>
+
+  {% if selected_goal %}
+  <!-- GOAL HERO SECTION -->
+  <div class="goal-hero">
+    <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:32px;">
+      <div>
+        <h2 style="margin:0; font-size:2.2rem; font-family:var(--heading); letter-spacing:-0.5px;">{{
+          selected_goal.goal_name }}</h2>
+        <div
+          style="display:flex; gap:15px; margin-top:8px; color:var(--muted); font-size:0.9rem; font-family:var(--mono);">
+          <span>TARGET: {{ format_currency(selected_goal.target_amount) }}</span>
+          <span>•</span>
+          <span>DEADLINE: {{ selected_goal.deadline_display }}</span>
+        </div>
+      </div>
+      <div class="risk-badge risk-{{ selected_goal.analysis.get('risk', 'Low') }}">
+        {{ selected_goal.analysis.get('risk', 'Low') }} Risk
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div style="margin-bottom:12px;">
+      <div
+        style="display:flex; justify-content:space-between; margin-bottom:10px; font-family:var(--mono); font-size:0.85rem;">
+        <span style="color:var(--accent3);">{{ format_currency(selected_goal.current_amount) }} Saved</span>
+        <span style="color:var(--muted);">{{ (selected_goal.progress_ratio * 100) | round(1) }}% Complete</span>
+      </div>
+      <div
+        style="height:12px; background:rgba(255,255,255,0.03); border-radius:6px; overflow:hidden; border:1px solid rgba(255,255,255,0.05);">
+        <div
+          style="height:100%; width:{{ selected_goal.progress_ratio * 100 }}%; background:linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow:0 0 20px var(--accent);">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTELLIGENCE HUB -->
+  <h3 style="font-family:var(--heading); font-size:1.3rem; margin-bottom:20px; color:var(--muted);">Smart Tips</h3>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:24px; margin-bottom:48px;">
+
+    <div class="metric-card">
+      <div style="color:var(--accent3); font-size:1.5rem; margin-bottom:12px;">📊</div>
+      <div
+        style="color:var(--muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+        Monthly Target</div>
+      <div style="font-size:1.6rem; font-weight:700; font-family:var(--heading);">{{
+        format_currency(selected_goal.analysis.get('monthly_needed', 0)) }} <span
+          style="font-size:0.9rem; color:var(--muted); font-weight:400;">/ mo</span></div>
+      <p style="margin:12px 0 0 0; font-size:0.85rem; color:var(--muted); line-height:1.5;">How much you need to save
+        every month.</p>
+    </div>
+
+    <div class="metric-card">
+      <div style="color:var(--accent2); font-size:1.5rem; margin-bottom:12px;">⏳</div>
+      <div
+        style="color:var(--muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+        Days Left</div>
+      <div style="font-size:1.6rem; font-weight:700; font-family:var(--heading);">{{ selected_goal.analysis.get('days_left', 'N/A') }}
+        <span style="font-size:0.9rem; color:var(--muted); font-weight:400;">Days remaining</span></div>
+      <p style="margin:12px 0 0 0; font-size:0.85rem; color:var(--muted); line-height:1.5;">How much time you have to
+        save.</p>
+    </div>
+
+    <div class="metric-card"
+      style="grid-column: span 1; background:rgba(255,255,255,0.04); border-color:var(--accent3);">
+      <div style="color:var(--accent3); font-size:1.5rem; margin-bottom:12px;">💡</div>
+      <div
+        style="color:var(--muted); font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+        Coach's Advice</div>
+      <p style="margin:8px 0 0 0; font-size:1.05rem; color:#fff; font-weight:500; line-height:1.5;">
+        {{ selected_goal.analysis.get('message', 'Awaiting further financial data.') }}
+      </p>
+    </div>
+
+  </div>
+
+  <!-- RELEVANT LEDGER -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h3 style="font-family:var(--heading); font-size:1.3rem; margin:0; color:var(--muted);">Recent History</h3>
+    <a href="{{ url_for('transactions') }}"
+      style="color:var(--accent); text-decoration:none; font-size:0.9rem; font-weight:600;">View All History →</a>
+  </div>
+
+  <div class="card" style="padding:0; overflow:hidden; border:1px solid var(--border);">
+    <table style="width:100%; border-collapse:collapse;">
+      <thead style="background:rgba(255,255,255,0.02); text-align:left;">
+        <tr>
+          <th
+            style="padding:16px 24px; color:var(--muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1px;">
+            Date</th>
+          <th
+            style="padding:16px 24px; color:var(--muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1px;">
+            Category</th>
+          <th
+            style="padding:16px 24px; color:var(--muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1px;">
+            Amount</th>
+          <th
+            style="padding:16px 24px; color:var(--muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:1px; text-align:right;">
+            Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in related_transactions %}
+        <tr style="border-top:1px solid var(--border); transition:background 0.3s;"
+          onmouseover="this.style.background='rgba(255,255,255,0.01)'" onmouseout="this.style.background='transparent'">
+          <td style="padding:18px 24px; font-family:var(--mono); font-size:0.85rem; color:var(--muted);">{{
+            tx.transaction_date }}</td>
+          <td style="padding:18px 24px;">
+            <div style="font-weight:600; font-size:0.95rem; margin-bottom:4px;">{{ tx.title }}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">{{ tx.category }}</div>
+          </td>
+          <td
+            style="padding:18px 24px; font-family:var(--heading); font-size:1.1rem; font-weight:700; color:{% if tx.type == 'income' %}var(--accent3){% else %}var(--accent4){% endif %};">
+            {% if tx.type == 'income' %}+{% else %}-{% endif %}{{ format_currency(tx.amount) }}
+          </td>
+          <td style="padding:18px 24px; text-align:right;">
+            <span class="badge"
+              style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.1); color:var(--muted); text-transform:capitalize;">{{
+              tx.type }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+        {% if not related_transactions %}
+        <tr>
+          <td colspan="4" style="padding:48px; text-align:center; color:var(--muted);">
+            No history found for this goal.
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <div
+    style="text-align:center; padding:100px 20px; background:rgba(255,255,255,0.01); border:1px dashed var(--border); border-radius:28px;">
+    <div style="font-size:3rem; margin-bottom:20px;">🎯</div>
+    <h2 style="font-family:var(--heading); font-size:1.8rem; margin-bottom:12px;">Ready to start?</h2>
+    <p style="color:var(--muted); margin-bottom:32px; max-width:400px; margin-left:auto; margin-right:auto;">
+      You haven't added any goals yet. Let's create one!
+    </p>
+    <a href="{{ url_for('create_goal') }}" class="btn-lg">Create Goal</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

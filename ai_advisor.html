@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Goal Guard — AI Coach{% endblock %}
+{% block page_title %}Financial <span style="font-family:'Instrument Serif',serif; font-style:italic; background:linear-gradient(135deg,var(--accent2),var(--accent3)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">Coach</span>{% endblock %}
+
+{% block extra_css %}
+<style>
+/* CHAT LAYOUT */
+.chat-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+  height: calc(100vh - 180px);
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-panel {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+}
+
+/* HEADER */
+.chat-header {
+  padding: 24px 32px;
+  background: rgba(255,255,255,0.02);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(10px);
+}
+
+.bot-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ai-orb-small {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--accent3), var(--accent));
+  box-shadow: 0 0 20px rgba(0,229,160,0.4);
+  animation: orbPulse 4s ease-in-out infinite;
+}
+
+.header-meta h3 { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 2px; }
+.header-meta p { font-size: 0.8rem; color: var(--accent2); font-weight: 600; display:flex; align-items:center; gap:6px; }
+.online-dot { width: 6px; height: 6px; background: var(--accent2); border-radius: 50%; box-shadow: 0 0 10px var(--accent2); }
+
+/* ACTIONS */
+.header-actions { display: flex; gap: 12px; }
+.btn-action {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-action:hover { background: rgba(255,107,157,0.1); color: var(--accent2); border-color: var(--accent2); }
+
+/* HISTORY area */
+.chat-history {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  scroll-behavior: smooth;
+}
+.chat-history::-webkit-scrollbar { width: 5px; }
+.chat-history::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.05); border-radius: 10px; }
+
+/* MESSAGES */
+.msg-group { display: flex; flex-direction: column; width: 100%; position: relative; }
+
+.bubble {
+  max-width: 70%;
+  padding: 20px 24px;
+  border-radius: 24px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  position: relative;
+  word-wrap: break-word;
+}
+
+/* AI MESSAGES (LEFT) */
+.ai-msg-wrap { align-self: flex-start; display: flex; gap: 16px; }
+.ai-bubble {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+/* USER MESSAGES (RIGHT) */
+.user-msg-wrap { align-self: flex-end; }
+.user-bubble {
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 15px 35px rgba(124,109,250,0.25);
+}
+
+/* INPUT AREA */
+.chat-input-container {
+  padding: 24px 32px;
+  background: rgba(255,255,255,0.01);
+  border-top: 1px solid var(--border);
+}
+
+.input-box {
+  display: flex;
+  align-items: center;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 6px 6px 24px;
+  transition: all 0.3s;
+}
+.input-box:focus-within { border-color: var(--accent); background: rgba(255,255,255,0.05); box-shadow: 0 0 20px rgba(124,109,250,0.1); }
+
+.chat-input-field {
+  flex: 1;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.95rem;
+  outline: none;
+  padding: 12px 0;
+}
+.chat-input-field::placeholder { color: var(--muted); opacity: 0.5; }
+
+.send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.send-btn:hover { transform: scale(1.1) rotate(-10deg); background: var(--accent3); }
+
+/* ANIMATIONS */
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 30px rgba(0,229,160,0.6); }
+}
+
+@media (max-width: 768px) {
+  .chat-history { padding: 20px; }
+  .bubble { max-width: 85%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper">
+  <div class="chat-panel">
+    
+    <!-- HEADER -->
+    <header class="chat-header">
+      <div class="bot-info">
+        <div class="ai-orb-small"></div>
+        <div class="header-meta">
+          <h3>Goal Guard AI</h3>
+          <p><span class="online-dot"></span> Online and ready to help</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <form action="{{ url_for('clear_chat') }}" method="POST">
+          <button type="submit" class="btn-action">🗑️ Reset History</button>
+        </form>
+      </div>
+    </header>
+
+    <!-- CHAT WINDOW -->
+    <div class="chat-history" id="chatBox">
+      <!-- Welcome Message -->
+      <div class="ai-msg-wrap">
+        <div class="bubble ai-bubble">
+          Welcome back! I'm your Goal Guard AI. I've been monitoring your transactions and goal progress. How can I help you optimize your wealth today?
+        </div>
+      </div>
+
+      {% set history = session.get('chat_history', []) %}
+      {% for msg in history | reverse %}
+        <div class="msg-group">
+          <!-- User Question -->
+          <div class="user-msg-wrap">
+            <div class="bubble user-bubble">
+              {{ msg.question }}
+            </div>
+          </div>
+          
+          <div style="height: 12px;"></div>
+
+          <!-- AI Answer -->
+          <div class="ai-msg-wrap">
+            <div class="bubble ai-bubble">
+              {{ msg.answer | safe }}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- INPUT -->
+    <div class="chat-input-container">
+      <form action="{{ url_for('ai_advisor') }}" method="POST" id="chatForm">
+        <div class="input-box">
+          <input type="text" name="prompt" class="chat-input-field" placeholder="Ask about your savings, spending, or goals..." required autocomplete="off" id="userPrompt">
+          <button type="submit" class="send-btn" id="sendBtn">➤</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const chatBox = document.getElementById('chatBox');
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  // Auto-scroll on new message
+  const form = document.getElementById('chatForm');
+  form.addEventListener('submit', () => {
+    document.getElementById('sendBtn').innerHTML = '...';
+  });
+</script>
+{% endblock %}

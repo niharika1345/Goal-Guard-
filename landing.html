@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Guard | The Holographic Apex Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800;900&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #03050a;
+      --surface: rgba(18, 22, 40, 0.45);
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #8b79ff; /* Official Purple */
+      --accent-sec: #22e9a6; /* Official Teal */
+      --text: #ffffff;
+      --muted: #8e96b3;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+      
+      /* Standardized Section Spacing for 'Breathing Room' */
+      --section-spacing: 100px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh; overflow-x: hidden; color: var(--text); font-family: "Outfit", sans-serif;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 10%, rgba(139, 121, 255, 0.08), transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(34, 233, 166, 0.05), transparent 30%);
+    }
+
+    /* GLASS NAV */
+    .nav {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+      backdrop-filter: blur(20px); border-bottom: 1px solid var(--border);
+      background: rgba(3, 5, 10, 0.8);
+    }
+    .nav-inner {
+      width: min(1200px, 92%); margin: 0 auto; display: flex; align-items: center; justify-content: space-between;
+      height: 80px; /* Standardized navigation height */
+    }
+    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+    .brand-logo {
+      width: 40px; height: 45px; position: relative; display: grid; place-items: center;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      background: linear-gradient(135deg, var(--accent), var(--accent-sec));
+    }
+    .brand-logo::after { content: "G"; font-weight: 900; font-size: 1rem; color: #fff; }
+    .brand-copy strong { display: block; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.1em; color: #fff; line-height: 1.2;}
+    .brand-copy span { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .nav-actions { display: flex; align-items: center; gap: 14px; }
+    .btn {
+      padding: 10px 24px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; text-transform: uppercase;
+      letter-spacing: 0.08em; transition: 0.4s; text-decoration: none; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-secondary { background: rgba(255, 255, 255, 0.03); color: #fff; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #5643ff); color: #fff; border: none; box-shadow: 0 10px 30px rgba(139, 121, 255, 0.3); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(139, 121, 255, 0.5); }
+
+    /* HOLOGRAPHIC HERO */
+    .hero {
+      width: min(1200px, 92%); margin: 0 auto; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding-top: 80px; /* Offset for nav */ position: relative; z-index: 10;
+    }
+
+    .hero-eyebrow {
+        font-family: "Space Grotesk", sans-serif; font-size: 0.85rem; font-weight: 700;
+        color: var(--accent-sec); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 24px;
+        background: rgba(34, 233, 166, 0.1); padding: 8px 16px; border-radius: 100px; border: 1px solid rgba(34, 233, 166, 0.2);
+    }
+
+    h1 { font-family: "Instrument Serif", serif; font-size: clamp(3.5rem, 8vw, 7rem); line-height: 1; font-weight: 400; font-style: italic; letter-spacing: -0.02em; margin-bottom: 24px; color: #fff; text-transform: none;}
+    h1 span { display: block; background: linear-gradient(to right, #cfc5ff, var(--accent-sec)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;}
+    
+    .hero-tagline { font-size: clamp(1.1rem, 2vw, 1.4rem); color: var(--muted); line-height: 1.6; margin-bottom: 60px; max-width: 650px; font-weight: 400;}
+
+    /* HOLOGRAPHIC CORE (Pure CSS 3D) */
+    .nexus-wrapper { display: flex; justify-content: center; align-items: center; width: 100%; margin-bottom: 60px; }
+    .nexus-core {
+      position: relative; width: 350px; height: 350px; transform-style: preserve-3d;
+      animation: coreFloat 8s ease-in-out infinite;
+    }
+    @keyframes coreFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+    .nexus-ring {
+      position: absolute; inset: 0; border: 2px solid var(--accent); border-radius: 50%;
+      box-shadow: 0 0 40px var(--accent), inset 0 0 40px var(--accent);
+      opacity: 0.35; animation: rotateRing 12s linear infinite;
+    }
+    .nexus-ring:nth-child(2) { border-color: var(--accent-sec); box-shadow: 0 0 30px var(--accent-sec); animation-duration: 8s; animation-direction: reverse; transform: rotateX(70deg) rotateY(20deg); opacity: 0.45; }
+    .nexus-ring:nth-child(3) { border-color: #ffffff; opacity: 0.15; animation-duration: 20s; transform: rotateX(-45deg) rotateY(-30deg); border-width: 1px;}
+
+    @keyframes rotateRing { from { transform: rotate(0deg) rotateX(60deg); } to { transform: rotate(360deg) rotateX(60deg); } }
+
+    .nexus-shield {
+      position: absolute; inset: 110px; background: linear-gradient(45deg, var(--accent), var(--accent-sec));
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      box-shadow: 0 0 60px var(--accent); display: grid; place-items: center; font-size: 3.5rem;
+      animation: pulse 3s ease-in-out infinite; color: #fff;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.05); opacity: 1; } }
+
+    .features { width: min(1200px, 92%); margin: var(--section-spacing) auto calc(var(--section-spacing) / 2) auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .feature-card {
+      padding: 60px 40px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border);
+      border-radius: 32px; transition: 0.4s; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%;
+    }
+    .feature-card:hover { border-color: var(--accent); background: rgba(139, 121, 255, 0.05); transform: translateY(-10px); box-shadow: 0 20px 60px rgba(0,0,0,0.5);}
+    .feature-icon { font-size: 2.8rem; margin-bottom: 30px; display: block; filter: drop-shadow(0 0 15px var(--accent)); transition: 0.4s;}
+    .feature-card:nth-child(2) .feature-icon { filter: drop-shadow(0 0 15px var(--accent-sec)); }
+    .feature-card h3 { font-size: 1.8rem; color: #fff; margin-bottom: 20px; font-weight: 700; letter-spacing: -0.02em;}
+    .feature-card p { color: var(--muted); font-size: 1.1rem; line-height: 1.7; flex-grow: 1;}
+
+    .footer { width: min(1200px, 92%); margin: 0 auto; padding: 60px 0; border-top: 1px solid var(--border); color: var(--muted); display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; flex-wrap: wrap; gap: 20px;}
+    .footer strong { color: #fff; font-weight: 700;}
+    
+    @media (max-width: 1000px) {
+      .features { grid-template-columns: 1fr; }
+      .nexus-core { transform: scale(0.65); }
+      h1 { font-size: clamp(2.5rem, 10vw, 3.8rem); margin-bottom: 20px;}
+      .footer { flex-direction: column; text-align: center; justify-content: center;}
+      :root { --section-spacing: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <div class="brand-logo"></div>
+        <div class="brand-copy">
+          <strong>Goal Guard</strong>
+          <span>Protocol Active</span>
+        </div>
+      </a>
+      <div class="nav-actions">
+        {% if session.user_email %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Open Vault</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-secondary">Log In</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Think smart. Spend smarter.</div>
+    <h1>
+        Control Your Money.
+        <span>Don't Let It Control You.</span>
+    </h1>
+    <p class="hero-tagline">
+        Your AI-powered system to track, save, and grow your money effortlessly.
+    </p>
+
+    <!-- HOLOGRAPHIC CORE -->
+    <div class="nexus-wrapper">
+        <div class="nexus-core">
+            <div class="nexus-ring"></div>
+            <div class="nexus-ring"></div>
+            <div class="nexus-ring"></div>
+            <div class="nexus-shield">🛡️</div>
+        </div>
+    </div>
+
+    <div>
+        {% if session.user_email %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="padding: 20px 60px; font-size: 1.1rem; border-radius: 12px; font-weight: 900; letter-spacing: 0.1em;">ENTER COMMAND CENTER</a>
+        {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 20px 60px; font-size: 1.1rem; border-radius: 12px; font-weight: 900; letter-spacing: 0.1em;">DEPLOY SECURE VAULT</a>
+        {% endif %}
+    </div>
+  </section>
+
+  <section class="features">
+      <div class="feature-card">
+          <span class="feature-icon">🛡️</span>
+          <h3>Private Vault</h3>
+          <p>Experience elite-tier security protocols. Your assets are safeguarded with private, bank-level encryption and proactive monitoring.</p>
+      </div>
+      <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <h3>Intelligent Advisory</h3>
+          <p>Unlock tailored financial insights. Our advanced AI predicts your cashflow and provides bespoke strategies to optimize your wealth.</p>
+      </div>
+      <div class="feature-card">
+          <span class="feature-icon">🎯</span>
+          <h3>Legacy Architecture</h3>
+          <p>Go beyond standard tracking. We help you architect and achieve your most ambitious financial milestones with absolute precision.</p>
+      </div>
+  </section>
+
+  <footer class="footer">
+    <span><strong>&copy; 2026 Goal Guard Apex Command Center.</strong> All protocols active.</span>
+    <span>Securing Your Legacy. Every Day. Everywhere.</span>
+  </footer>
+
+</body>
+</html>

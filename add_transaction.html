@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Goal Guard — Add Record{% endblock %}
+{% block page_title %}Add <span style="font-family:'Instrument Serif',serif; font-style:italic; background:linear-gradient(135deg,var(--accent),var(--accent4)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">Record</span>{% endblock %}
+
+{% block extra_css %}
+<style>
+.interface-card{
+  background:var(--card); 
+  border:1px solid var(--border); 
+  border-radius:32px;
+  padding:48px; position:relative; overflow:hidden; 
+  backdrop-filter: var(--glass);
+  animation:slideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; 
+  max-width: 800px; margin: 0 auto;
+}
+.interface-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),var(--accent3),var(--accent),transparent);
+  background-size:200%; animation:borderFlow 4s linear infinite;
+}
+
+/* TYPE SELECTION */
+.designation-label{font-family: var(--heading); font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.movement-row{display:grid;grid-template-columns:1fr 1fr;gap:16px; margin-bottom:40px;}
+.movement-btn{
+  position:relative; padding:24px 16px; border-radius:20px; background:rgba(255,255,255,0.01);
+  border:1px solid var(--border); text-align:center; cursor:none;
+  transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.movement-btn:hover{transform:translateY(-4px); background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.1);}
+.movement-btn.active-inflow{background:rgba(34, 233, 166, 0.08); border-color:var(--accent3); box-shadow:0 0 40px rgba(34, 233, 166, 0.15);}
+.movement-btn.active-outflow{background:rgba(255, 126, 186, 0.08); border-color:var(--accent4); box-shadow:0 0 40px rgba(255, 126, 186, 0.15);}
+
+.movement-icon{font-size:1.8rem; margin-bottom:12px; display:block; filter: drop-shadow(0 0 8px rgba(255,255,255,0.1));}
+.movement-name{font-family: var(--heading); font-size:1rem; font-weight:700; color:#fff;}
+
+/* MAGNITUDE INPUT */
+.magnitude-wrap{
+  position:relative; display:flex; align-items:center; background:rgba(255,255,255,0.01);
+  border:1px solid var(--border); border-radius:20px; padding:24px 32px;
+  transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-bottom: 12px;
+}
+.magnitude-wrap:focus-within{border-color:var(--accent); background:rgba(255,255,255,0.02); box-shadow:0 0 0 4px rgba(139, 121, 255, 0.05);}
+.magnitude-sym{font-family: var(--heading); font-size:2.5rem; font-weight:700; color:var(--accent); margin-right:12px;}
+#amount{
+  flex:1; background:none; border:none; outline:none; font-family:var(--heading);
+  font-size:2.8rem; font-weight:700; color:#fff; caret-color:var(--accent); cursor:none; width:100%;
+}
+.quick-access-row{display:flex; gap:10px; flex-wrap:wrap;}
+.qa-chip{
+  padding:8px 16px; border-radius:100px; background:rgba(255,255,255,0.02);
+  border:1px solid var(--border); font-size:0.8rem; font-weight:600;
+  color:var(--muted); cursor:none; font-family:var(--mono); transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.qa-chip:hover{background:var(--accent); color:#fff; border-color:var(--accent); transform:translateY(-2px);}
+
+/* FIELDS */
+.fields-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:32px;}
+.input-group{ display:flex; flex-direction:column; gap:8px; }
+.input-group label{ font-family: var(--heading); font-size:0.85rem; font-weight:600; color:#fff; }
+
+.modern-inp{
+  width:100%; padding:16px 20px; border-radius:16px; 
+  background:rgba(255,255,255,0.01); border:1px solid var(--border); 
+  color:#fff; font-family:var(--font); font-size:0.95rem; outline:none; 
+  transition:all 0.3s cubic-bezier(0.16, 1, 0.3, 1); cursor: none;
+}
+.modern-inp:focus{ border-color:var(--accent); background:rgba(255,255,255,0.03); }
+
+.primary-action{
+  width:100%; padding:20px; 
+  background:linear-gradient(135deg,var(--accent),#9b7dff);
+  border:none; border-radius:20px; font-family:var(--heading); font-size:1.1rem; font-weight:700;
+  color:#fff; cursor:none; display:flex; align-items:center; justify-content:center; gap:12px;
+  transition:all 0.4s cubic-bezier(0.16, 1, 0.3, 1); margin-top:32px;
+}
+.primary-action:hover{transform:translateY(-4px); box-shadow:0 15px 40px rgba(139, 121, 255, 0.4);}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width: 760px) { .fields-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="interface-card">
+  <form method="POST" action="{{ url_for('add_transaction') }}" id="movementForm">
+
+    <!-- TYPE -->
+    <div class="movement-section">
+      <div class="designation-label">Record Type</div>
+      <div class="movement-row">
+        <button type="button" class="movement-btn active-outflow" data-type="expense" id="btn-out">
+          <span class="movement-icon">💸</span>
+          <div class="movement-name">Spending</div>
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">Money Spent</div>
+        </button>
+        <button type="button" class="movement-btn" data-type="income" id="btn-in">
+          <span class="movement-icon">💰</span>
+          <div class="movement-name">Income</div>
+          <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">Money Earned</div>
+        </button>
+      </div>
+      <input type="hidden" name="transaction_type" id="transaction_type" value="expense">
+    </div>
+
+    <!-- AMOUNT -->
+    <div style="margin-bottom:32px;">
+      <div class="designation-label">Amount</div>
+      <div class="magnitude-wrap">
+        <div class="magnitude-sym" id="magnitudeSym">Rs.</div>
+        <input type="number" id="amount" name="amount" placeholder="0" min="1" required>
+      </div>
+      <div class="quick-access-row">
+        <button type="button" class="qa-chip" data-a="500">+500</button>
+        <button type="button" class="qa-chip" data-a="1000">+1,000</button>
+        <button type="button" class="qa-chip" data-a="5000">+5,000</button>
+        <button type="button" class="qa-chip" data-a="10000">+10,000</button>
+      </div>
+    </div>
+
+    <div class="fields-grid">
+      <!-- TITLE -->
+      <div class="input-group">
+        <label for="title">What is it for?</label>
+        <input type="text" id="title" name="title" class="modern-inp" placeholder="e.g. Rent, Salary, Shopping..." required>
+      </div>
+
+      <!-- DATE -->
+      <div class="input-group">
+        <label for="transaction_date">Date</label>
+        <input type="date" id="transaction_date" name="transaction_date" class="modern-inp" required>
+      </div>
+
+      <!-- CATEGORY -->
+      <div class="input-group">
+        <label for="category">Category</label>
+        <select id="category" name="category" class="modern-inp" style="appearance: none;">
+          {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- LINKED GOAL -->
+      <div class="input-group">
+        <label for="linked_goal">Link to Goal (Optional)</label>
+        <select id="linked_goal" name="linked_goal" class="modern-inp" style="appearance: none;">
+          <option value="">None / General</option>
+          {% for goal in goal_names %}
+            <option value="{{ goal }}">{{ goal }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div class="input-group" style="margin-top:24px;">
+      <label for="description">Notes (Optional)</label>
+      <textarea id="description" name="description" class="modern-inp" rows="3" placeholder="Add any details here..."></textarea>
+    </div>
+
+    <button class="primary-action" type="submit">
+      Save Record
+    </button>
+    <div style="text-align:center; margin-top:16px;">
+      <a href="{{ url_for('dashboard') }}" style="color:var(--muted); font-size:0.85rem; text-decoration:none; cursor:none;">Cancel</a>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// MOVEMENT TYPE TOGGLE
+const btnIn = document.getElementById('btn-in');
+const btnOut = document.getElementById('btn-out');
+const typeInp = document.getElementById('transaction_type');
+const magSym = document.getElementById('magnitudeSym');
+
+btnIn.addEventListener('click', () => {
+  btnIn.classList.add('active-inflow');
+  btnOut.classList.remove('active-outflow');
+  typeInp.value = 'income';
+  magSym.style.color = 'var(--accent3)';
+});
+
+btnOut.addEventListener('click', () => {
+  btnOut.classList.add('active-outflow');
+  btnIn.classList.remove('active-inflow');
+  typeInp.value = 'expense';
+  magSym.style.color = 'var(--accent4)';
+});
+
+// QUICK ACCESS
+document.querySelectorAll('.qa-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const val = parseInt(chip.dataset.a);
+    const inp = document.getElementById('amount');
+    inp.value = (parseInt(inp.value) || 0) + val;
+    chip.style.transform='scale(0.9)'; setTimeout(()=>chip.style.transform='',150);
+  });
+});
+
+// DEFAULT DATE
+document.getElementById('transaction_date').value = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

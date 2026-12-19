@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Goal Guard — Dashboard{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg: #05070a;
+  --surface: #0a0d16;
+  --card: rgba(18, 22, 40, 0.7);
+  --card-solid: #121628;
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #8b79ff;
+  --accent2: #ffd372;
+  --accent3: #22e9a6;
+  --accent4: #ff7eba;
+  --text: #ffffff;
+  --muted: #8e96b3;
+  --font: 'Inter', sans-serif;
+  --heading: 'Outfit', sans-serif;
+  --mono: 'DM Mono', monospace;
+  --glass: blur(24px) saturate(180%);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:none;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(139, 121, 255, 0.03) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(34, 233, 166, 0.03) 0%, transparent 40%);
+}
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════════ */
+#cursor-dot{
+  position:fixed;width:10px;height:10px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.08s,background 0.3s,width 0.3s,height 0.3s;
+  mix-blend-mode:screen;
+}
+#cursor-ring{
+  position:fixed;width:38px;height:38px;
+  border:2px solid rgba(124,109,250,0.5);
+  border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.18s ease-out,width 0.3s,height 0.3s,border-color 0.3s;
+}
+#cursor-trail{position:fixed;pointer-events:none;z-index:9997;}
+.trail-dot{
+  position:fixed;width:6px;height:6px;border-radius:50%;
+  background:var(--accent);pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:opacity 0.4s;
+}
+body:has(a:hover) #cursor-dot,
+body:has(button:hover) #cursor-dot,
+body:has(.card:hover) #cursor-dot{
+  width:18px;height:18px;background:var(--accent2);
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring,
+body:has(.card:hover) #cursor-ring{
+  width:56px;height:56px;border-color:rgba(249,168,37,0.5);
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.app{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:28px 0;
+  position:sticky;top:0;height:100vh;
+  overflow:hidden;
+  animation:sidebarIn 0.7s 0.2s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes sidebarIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+
+.sidebar::before{
+  content:'';position:absolute;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(124,109,250,0.1),transparent 70%);
+  bottom:-60px;left:-60px;pointer-events:none;
+}
+
+.sb-logo{
+  display:flex;align-items:center;gap:10px;
+  padding:0 22px 28px;
+  border-bottom:1px solid var(--border);
+}
+.sb-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),#9b7dff);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+  box-shadow:0 0 20px rgba(124,109,250,0.3);
+}
+.sb-name{font-family: var(--heading); font-weight:700; font-size:1.1rem; letter-spacing:-0.01em; color: #fff;}
+
+.sb-section{
+  padding:20px 12px 8px;
+  font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;padding-left:22px;
+}
+
+.sb-link{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 22px;margin:1px 10px;
+  border-radius:12px;
+  font-size:0.88rem;font-weight:600;
+  color:var(--muted);text-decoration:none;
+  position:relative;overflow:hidden;
+  transition:color 0.3s,background 0.3s,transform 0.25s;
+  cursor:none;
+}
+.sb-link::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:3px;border-radius:0 3px 3px 0;
+  background:var(--accent);
+  transform:scaleY(0);transition:transform 0.3s;
+}
+.sb-link:hover,.sb-link.active{color:var(--text);background:rgba(124,109,250,0.1);}
+.sb-link:hover::before,.sb-link.active::before{transform:scaleY(1);}
+.sb-link.active{color:var(--accent);}
+.sb-link:hover{transform:translateX(4px);}
+.sb-emoji{font-size:1.1rem;transition:transform 0.3s;}
+.sb-link:hover .sb-emoji{transform:scale(1.2) rotate(-5deg);}
+
+.sb-footer{
+  margin-top:auto;padding:20px 22px;
+  border-top:1px solid var(--border);
+}
+.sb-user{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  cursor:none;transition:background 0.3s;
+}
+.sb-user:hover{background:rgba(124,109,250,0.08);}
+.sb-av{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent2),var(--accent4));
+  display:flex;align-items:center;justify-content:center;font-size:0.9rem;
+}
+.sb-uname{font-size:0.8rem;font-weight:700;}
+.sb-urole{font-size:0.68rem;color:var(--muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; max-width: 100px;}
+
+/* ── MAIN CONTENT ── */
+.main{
+  flex:1;padding:32px 36px;overflow-y:auto;
+  animation:mainIn 0.7s 0.35s cubic-bezier(0.22,1,0.36,1) both;
+}
+@keyframes mainIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TOP BAR ── */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:32px;
+}
+.welcome-sub{
+  font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;margin-bottom:8px;font-family:var(--heading);
+}
+.welcome-h{
+  font-family: var(--heading);
+  font-size:clamp(1.8rem,4vw,2.5rem);font-weight:700;
+  letter-spacing:-0.03em;line-height:1.1;
+}
+.welcome-h .wave{
+  display:inline-block;
+  animation:wave 2s ease-in-out infinite;
+  transform-origin:70% 70%;
+}
+@keyframes wave{0%,100%{transform:rotate(0deg)}20%{transform:rotate(20deg)}40%{transform:rotate(-8deg)}60%{transform:rotate(12deg)}80%{transform:rotate(-4deg)}}
+
+.welcome-date{
+  font-size:0.8rem;color:var(--muted);margin-top:6px;font-family:var(--mono);
+}
+
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.tb-btn{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;cursor:none;
+  transition:background 0.3s,border-color 0.3s,transform 0.25s;
+  position:relative;
+}
+.tb-btn:hover{background:rgba(124,109,250,0.12);border-color:rgba(124,109,250,0.3);transform:scale(1.08);}
+
+/* Flash Toasts */
+.toast-container {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+.toast {
+    background:var(--card); border:1px solid var(--border);
+    padding:14px 24px; border-radius:14px;
+    font-size:13px; font-weight:500;
+    box-shadow:0 16px 40px rgba(0,0,0,0.5);
+    display:flex; align-items:center; gap:10px;
+    animation: slideUp 0.4s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.toast.success { color: var(--accent3); border-color: rgba(0, 229, 160, 0.4); }
+.toast.error { color: var(--accent2); border-color: rgba(249, 168, 37, 0.4); }
+@keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Generic Layout Items */
+.card{
+  background:var(--card); border:1px solid var(--border);
+  backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass);
+  border-radius: 24px; padding: 32px;
+  position: relative; overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card:hover{border-color:rgba(255,255,255,0.15); transform: translateY(-4px); box-shadow: 0 30px 60px rgba(0,0,0,0.5);}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.card-title{font-family: var(--heading); font-size:1rem; font-weight:600; letter-spacing:-0.01em; color: #fff;}
+.card-sub{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+.section-gap{margin-bottom:20px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.grid3{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px;}
+
+/* Form inputs re-usable */
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;}
+.field label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+.field input, .field select, .field textarea {
+    width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); border-radius: 12px; color: var(--text);
+    font-family: inherit; outline: none; transition: border-color 0.3s; cursor: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+}
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent), #9b7dff); border: none;
+    padding: 12px 24px; border-radius: 12px; color: #fff; font-weight: 700;
+    cursor: none; transition: transform 0.2s, box-shadow 0.2s; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,109,250,0.4); }
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(124,109,250,0.3);border-radius:10px;}
+
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ══ CURSOR ══ -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ══ APP ══ -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-icon">🎓</div>
+      <span class="sb-name">Goal Guard</span>
+    </div>
+
+    <div class="sb-section">Menu</div>
+    {% for item in nav_items %}
+    <a href="{{ url_for(item.endpoint) }}" class="sb-link {% if request.endpoint == item.endpoint %}active{% endif %}">
+      <span class="sb-emoji">{{ item.icon }}</span> {{ item.label }}
+    </a>
+    {% endfor %}
+
+    <div class="sb-section">Account</div>
+    <a href="{{ url_for('logout') }}" class="sb-link"><span class="sb-emoji">🔒</span> Logout</a>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-av">{{ current_user_name[:1] | upper if current_user_name else '👤' }}</div>
+        <div>
+          <div class="sb-uname">{{ current_user_name or 'User' }}</div>
+          <div class="sb-urole">{{ current_user_email or 'User' }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="welcome-block">
+        <div class="welcome-sub">// {{ request.endpoint | replace('_', ' ') | title }}</div>
+        <h1 class="welcome-h">{% block page_title %}{% endblock %}</h1>
+        <div class="welcome-date" id="liveDate">Loading date...</div>
+      </div>
+      <div class="topbar-right"></div>
+    </div>
+
+    <!-- CONTENT -->
+    {% block content %}
+    {% endblock %}
+  </main>
+</div>
+
+<!-- FLASH MESSAGES -->
+<div class="toast-container" id="toast-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="toast {{ category }}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<script>
+/* ═══ CURSOR ═══ */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+const trailDots = [];
+const TRAIL = 8;
+for(let i=0;i<TRAIL;i++){
+  const d = document.createElement('div');
+  d.className = 'trail-dot';
+  d.style.opacity = (1 - i/TRAIL)*0.35;
+  d.style.width = d.style.height = (6 - i*0.4) + 'px';
+  document.body.appendChild(d);
+  trailDots.push({el:d,x:0,y:0});
+}
+
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  dot.style.left=mx+'px'; dot.style.top=my+'px';
+});
+
+let rx=0,ry=0;
+const trailHistory=[];
+function animCursor(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  trailHistory.unshift({x:mx,y:my});
+  if(trailHistory.length>TRAIL*3)trailHistory.pop();
+  trailDots.forEach((td,i)=>{
+    const p = trailHistory[Math.min(i*3,trailHistory.length-1)]||{x:0,y:0};
+    td.x+=(p.x-td.x)*0.15; td.y+=(p.y-td.y)*0.15;
+    td.el.style.left=td.x+'px'; td.el.style.top=td.y+'px';
+  });
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+/* ═══ LIVE DATE ═══ */
+function updateDate(){
+  const d=new Date();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let h=d.getHours(),m=d.getMinutes();
+  const ampm=h>=12?'PM':'AM'; h=h%12||12;
+  document.getElementById('liveDate').textContent=`${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} · ${h}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+updateDate(); setInterval(updateDate,1000);
+
+/* REMOVE TOASTS */
+setTimeout(() => {
+  const toasts = document.querySelectorAll('.toast');
+  toasts.forEach(toast => {
+    toast.style.transition = 'opacity 0.5s ease-out';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 500);
+  });
+}, 4000);
+
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base_auth.html" %}
+
+{% block title %}Goal Guard - Sign Up{% endblock %}
+
+{% block content %}
+<div class="form-box">
+  <div class="form-header">
+    <div class="form-title">Create Account</div>
+    <div class="form-subtitle">Fill in your details to get started</div>
+  </div>
+
+  <form method="POST" action="{{ url_for('register') }}">
+    <div class="field-group">
+      <!-- Name -->
+      <div class="field">
+        <label for="name">Full Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="name" name="name" placeholder="Enter your full name" required autocomplete="name">
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <label for="email">Email Address</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email">
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="password" name="password" placeholder="Create a strong password" required minlength="8">
+          <button class="eye-btn" type="button" onclick="togglePassword('password', this)" title="Toggle password">👁</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sign up button -->
+    <button type="submit" class="submit-btn" id="signupBtn">
+      <span class="btn-text"><span>Create My Account →</span></span>
+    </button>
+  </form>
+
+  <!-- Login Link -->
+  <div style="text-align:center; font-size:14px; color:var(--muted);">
+    Already have an account?&nbsp;
+    <a href="{{ url_for('login') }}" style="color:var(--accent); font-weight:600; text-decoration:none;">Log in here →</a>
+  </div>
+
+</div>
+{% endblock %}
